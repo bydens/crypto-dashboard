@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { SUPABASE_KEY, SUPABASE_URL } from '../environments/environment';
+import { BITCOIN_ID, SUPABASE_KEY, SUPABASE_URL } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -17,11 +17,15 @@ export class SupabaseService {
     const { data, error } = await this.supabase!
       .from('ai_reports') // Use non-null assertion as supabase is initialized in constructor
       .select('*')
+      .eq('asset_id', BITCOIN_ID)
       .order('created_at', { ascending: false })
       .limit(1)
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.warn('Ошибка получения отчета (возможно, нет данных для этого ID):', error);
+      return null;
+    }
     return data;
   }
 
@@ -30,6 +34,7 @@ export class SupabaseService {
     const { data, error } = await this.supabase!
       .from('market_snapshots')
       .select('price_usd, recorded_at')
+      .eq('asset_id', BITCOIN_ID)
       .order('recorded_at', { ascending: false }) // Сначала свежие
       .limit(24); // За последние ~сутки (если пишем раз в час)
 

@@ -1,1 +1,39 @@
-<p>dashboard works!</p>
+<div class="container" *ngIf="!loading; else loader">
+
+  <header class="header">
+    <h1>Crypto AI Analyst</h1>
+    <div class="price-box" *ngIf="currentPrice">
+      <span class="label">Bitcoin Price</span>
+      <div class="price">${{ currentPrice.price_usd | number:'1.0-0' }}</div>
+      <div class="date">Updated: {{ currentPrice.recorded_at | date:'shortTime' }}</div>
+    </div>
+  </header>
+
+  <main class="report-card" *ngIf="latestReport">
+    <div class="sentiment-badge"
+         [style.background-color]="getSentimentColor(latestReport.sentiment_score)">
+      Sentiment Score: {{ latestReport.sentiment_score }}/100
+    </div>
+
+    <h2>Market Summary</h2>
+    <p class="summary">{{ latestReport.summary_text }}</p>
+
+    <div class="factors">
+      <h3>Key Factors:</h3>
+      <ul>
+        <li *ngFor="let factor of latestReport.key_factors">
+          {{ factor }}
+        </li>
+      </ul>
+    </div>
+    
+    <div class="footer">
+      AI Model: {{ latestReport.model_used }} • {{ latestReport.created_at | date:'medium' }}
+    </div>
+  </main>
+
+</div>
+
+<ng-template #loader>
+  <div class="loading">Загружаем данные из космоса... 🚀</div>
+</ng-template>
